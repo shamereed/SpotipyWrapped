@@ -18,7 +18,8 @@ def getTopGenres(sp, term):
     most_frequent_sorted = []
     x = 1
     for genre in most_frequent:
-        most_frequent_sorted.append(str(x) + ". " + genre.title() + " : " + str(most_frequent[genre]))
+        most_frequent_sorted.append(str(x) + ". " + genre.title())
+                                    #+ " : " + str(most_frequent[genre]))
         x = x + 1
 
     elapsed_time = timer() - start

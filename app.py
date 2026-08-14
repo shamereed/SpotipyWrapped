@@ -55,12 +55,12 @@ def persistJson():
     list5 = scrape_data('tracks', 'medium')
     list6 = scrape_data('tracks', 'long')
 
-    spotipy_requests.writeResultsToJson(list1[1], 'artists', 'short')
-    spotipy_requests.writeResultsToJson(list2[1], 'artists', 'medium')
-    spotipy_requests.writeResultsToJson(list3[1], 'artists', 'long')
-    spotipy_requests.writeResultsToJson(list4[1], 'tracks', 'short')
-    spotipy_requests.writeResultsToJson(list5[1], 'tracks', 'medium')
-    spotipy_requests.writeResultsToJson(list6[1], 'tracks', 'long')
+    #spotipy_requests.writeResultsToJson(list1[1], 'artists', 'short')
+    #spotipy_requests.writeResultsToJson(list2[1], 'artists', 'medium')
+    #spotipy_requests.writeResultsToJson(list3[1], 'artists', 'long')
+    #spotipy_requests.writeResultsToJson(list4[1], 'tracks', 'short')
+    #spotipy_requests.writeResultsToJson(list5[1], 'tracks', 'medium')
+    #spotipy_requests.writeResultsToJson(list6[1], 'tracks', 'long')
 
     return render_template('index.html', list1=list1[0],
                            list2=list2[0],
