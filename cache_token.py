@@ -2,6 +2,7 @@ import configparser
 import os
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
+from spotipy.cache_handler import CacheFileHandler
 
 # -----------------------------------
 # Configuration
@@ -26,6 +27,7 @@ TOKEN_CACHE_PATH = os.path.join(
     os.path.dirname(__file__),
     ".spotify_cache"
 )
+cache = CacheFileHandler(cache_path="/var/data/spotify_token.json")
 
 
 # -----------------------------------
@@ -38,7 +40,8 @@ def authenticate_spotify():
         client_secret=CLIENT_SECRET,
         redirect_uri=REDIRECT_URI,
         scope=SCOPE_CONFIG,
-        cache_path=TOKEN_CACHE_PATH,
+        cache_handler=cache,
+        # cache_path=TOKEN_CACHE_PATH,
         open_browser=False
     )
 
