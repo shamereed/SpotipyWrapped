@@ -38,8 +38,8 @@ def authenticate_spotify():
         client_secret=CLIENT_SECRET,
         redirect_uri=REDIRECT_URI,
         scope=SCOPE_CONFIG,
-        cache_path=TOKEN_CACHE_PATH#,
-        #open_browser=True
+        cache_path=TOKEN_CACHE_PATH,
+        open_browser=False
     )
 
     token_info = sp_oauth.get_cached_token()
