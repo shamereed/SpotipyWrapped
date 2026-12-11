@@ -3,6 +3,7 @@ import os
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
 from spotipy.cache_handler import CacheFileHandler
+from flask import request
 
 # -----------------------------------
 # Configuration
@@ -35,6 +36,7 @@ cache = CacheFileHandler(cache_path="/var/data/spotify_token.json")
 # -----------------------------------
 
 def authenticate_spotify():
+    code = request.args.get("code")
     sp_oauth = SpotifyOAuth(
         client_id=CLIENT_ID,
         client_secret=CLIENT_SECRET,
@@ -45,7 +47,7 @@ def authenticate_spotify():
         open_browser=False
     )
 
-    token_info = sp_oauth.get_cached_token()
+    token_info = sp_oauth.get_access_token()
 
     if token_info:
         print("Using cached Spotify token.")
