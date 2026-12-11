@@ -7,9 +7,42 @@ import cache_token
 import os
 
 # Authenticate spotify account
-sp = cache_token.authenticate_spotify()
-cache = CacheFileHandler(cache_path="/var/data/spotify_token.json")
+#sp = cache_token.authenticate_spotify()
+#app = Flask(__name__)
+
 app = Flask(__name__)
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
+
+sp_oauth = SpotifyOAuth(
+    client_id=os.environ["CLIENT_ID"],
+    client_secret=os.environ["CLIENT_SECRET"],
+    redirect_uri=os.environ["REDIRECT_URI"],
+    scope=os.environ["CONFIG_SCOPE"],
+    open_browser=False
+)
+
+
+@app.route("/login")
+def login():
+    return redirect(sp_oauth.get_authorize_url())
+
+
+@app.route("/callback")
+def callback():
+    code = request.args.get("code")
+
+    if not code:
+        return "Spotify authorization failed", 400
+
+    token_info = sp_oauth.get_access_token(
+        code,
+        check_cache=False
+    )
+
+    # Store token_info in secure, server-side,
+    # per-user persistent storage.
+
+    return "Spotify authorization successful!"
 
 
 def __init__():
@@ -74,49 +107,6 @@ def persistJson():
                            list5=list5[0],
                            list6=list6[0])
 
-
-@app.route("/auth/login")
-def login():
-    auth = SpotifyOAuth(
-        client_id=os.environ["CLIENT_ID"],
-        client_secret=os.environ["CLIENT_SECRET"],
-        redirect_uri=os.environ["REDIRECT_URI"],
-        scope="user-library-read user-read-currently-playing",
-        cache_handler=cache,
-        open_browser=False,  # critical — no browser on server
-    )
-    url, _ = auth.get_authorize_url()
-    return redirect(url)
-
-
-@app.route("/auth/callback")
-def callback():
-    code = request.args.get("code")
-    auth = SpotifyOAuth(
-        client_id=os.environ["CLIENT_ID"],
-        client_secret=os.environ["CLIENT_SECRET"],
-        redirect_uri=os.environ["REDIRECT_URI"],
-        scope=os.environ.get("SCOPE_CONFIG"),
-        cache_handler=cache,
-        open_browser=False,
-    )
-    token_info = auth.get_access_token(code, as_dict=True)
-    # token is now persisted to /var/data/spotify_token.json
-    return "Authorized! You can close this tab."
-
-
-@app.route("/spotify/currently-playing")
-def currently_playing():
-    auth = SpotifyOAuth(
-        client_id=os.environ["CLIENT_ID"],
-        client_secret=os.environ["CLIENT_SECRET"],
-        redirect_uri=os.environ["REDIRECT_URI"],
-        scope="user-library-read user-read-currently-playing",
-        cache_handler=cache,
-        open_browser=False,
-    )
-    spot = spotipy.Spotify(auth_manager=auth)
-    return spot.current_user_playing_track()
 
 
 if __name__ == '__main__':

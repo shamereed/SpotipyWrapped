@@ -36,7 +36,6 @@ cache = CacheFileHandler(cache_path="/var/data/spotify_token.json")
 # -----------------------------------
 
 def authenticate_spotify():
-    code = request.args.get("code")
     sp_oauth = SpotifyOAuth(
         client_id=CLIENT_ID,
         client_secret=CLIENT_SECRET,
