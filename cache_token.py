@@ -3,7 +3,6 @@ import os
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
 
-
 # -----------------------------------
 # Configuration
 # -----------------------------------
@@ -17,12 +16,11 @@ config_file_path = os.path.join(
 
 config.read(config_file_path)
 
+CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID")
+CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET")
+REDIRECT_URI = os.environ.get("SPOTIFY_REDIRECT_URI")
 
-CLIENT_ID_CONFIG = config.get("api_keys", "client_id")
-CLIENT_SECRET_CONFIG = config.get("api_keys", "client_secret")
-REDIRECT_URI_CONFIG = config.get("api_keys", "redirect_uri")
-
-SCOPE_CONFIG = "user-library-read user-top-read"
+SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
 
 TOKEN_CACHE_PATH = os.path.join(
     os.path.dirname(__file__),
@@ -35,7 +33,6 @@ TOKEN_CACHE_PATH = os.path.join(
 # -----------------------------------
 
 def authenticate_spotify():
-
     sp_oauth = SpotifyOAuth(
         client_id=CLIENT_ID_CONFIG,
         client_secret=CLIENT_SECRET_CONFIG,
@@ -78,7 +75,6 @@ def authenticate_spotify():
 # -----------------------------------
 
 if __name__ == "__main__":
-
     sp = authenticate_spotify()
 
     user = sp.current_user()
