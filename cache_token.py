@@ -20,7 +20,7 @@ CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID")
 CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET")
 REDIRECT_URI = os.environ.get("SPOTIFY_REDIRECT_URI")
 
-SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
+SCOPE_CONFIG = os.environ.get("SCOPE_CONFIG")
 
 TOKEN_CACHE_PATH = os.path.join(
     os.path.dirname(__file__),
@@ -34,9 +34,9 @@ TOKEN_CACHE_PATH = os.path.join(
 
 def authenticate_spotify():
     sp_oauth = SpotifyOAuth(
-        client_id=CLIENT_ID_CONFIG,
-        client_secret=CLIENT_SECRET_CONFIG,
-        redirect_uri=REDIRECT_URI_CONFIG,
+        client_id=CLIENT_ID,
+        client_secret=CLIENT_SECRET,
+        redirect_uri=REDIRECT_URI,
         scope=SCOPE_CONFIG,
         cache_path=TOKEN_CACHE_PATH,
         open_browser=True
