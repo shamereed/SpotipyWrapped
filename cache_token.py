@@ -16,9 +16,9 @@ config_file_path = os.path.join(
 
 config.read(config_file_path)
 
-CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID")
-CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET")
-REDIRECT_URI = os.environ.get("SPOTIFY_REDIRECT_URI")
+CLIENT_ID = os.environ.get("CLIENT_ID")
+CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
+REDIRECT_URI = os.environ.get("REDIRECT_URI")
 
 SCOPE_CONFIG = os.environ.get("SCOPE_CONFIG")
 
