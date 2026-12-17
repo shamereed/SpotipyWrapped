@@ -11,7 +11,7 @@ import os
 #app = Flask(__name__)
 
 app = Flask(__name__)
-app.secret_key = os.environ["FLASK_SECRET_KEY"]
+#app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
 sp_oauth = SpotifyOAuth(
     client_id=os.environ["CLIENT_ID"],
