@@ -1,9 +1,11 @@
 import spotipy
-from flask import Flask, render_template, redirect, request
-from spotipy import SpotifyOAuth, CacheFileHandler
+from flask import Flask, render_template, redirect, request, session
+from spotipy import SpotifyOAuth
+from secure_token_storage import SecureRedisCacheHandler
+import secrets
+import hmac
 
 import spotipy_requests
-import cache_token
 import os
 
 # Authenticate spotify account
@@ -11,7 +13,14 @@ import os
 #app = Flask(__name__)
 
 app = Flask(__name__)
-#app.secret_key = os.environ["FLASK_SECRET_KEY"]
+app.secret_key = os.environ["TOKEN_ENCRYPTION_KEY"]
+
+app.config.update(
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=86400 * 7
+)
 
 sp_oauth = SpotifyOAuth(
     client_id=os.environ["CLIENT_ID"],
@@ -21,29 +30,88 @@ sp_oauth = SpotifyOAuth(
     open_browser=False
 )
 
+def create_spotify_oauth(user_id):
+
+    return SpotifyOAuth(
+        client_id=os.environ["CLIENT_ID"],
+        client_secret=os.environ["CLIENT_SECRET"],
+        redirect_uri=os.environ["REDIRECT_URI"],
+        scope=os.environ["CONFIG_SCOPE"],
+        open_browser=False,
+        cache_handler=SecureRedisCacheHandler(user_id)
+    )
 
 @app.route("/login")
 def login():
-    return redirect(sp_oauth.get_authorize_url())
+
+    if "user_id" not in session:
+        session["user_id"] = secrets.token_urlsafe(32)
+
+    state = secrets.token_urlsafe(32)
+    session["oauth_state"] = state
+    session.permanent = True
+
+    oauth = create_spotify_oauth(session["user_id"])
+
+    return redirect(
+        oauth.get_authorize_url(state=state)
+    )
 
 
 @app.route("/callback")
 def callback():
+
+    returned_state = request.args.get("state")
+    expected_state = session.get("oauth_state")
+
+    if not expected_state or not returned_state:
+        return "Invalid OAuth state", 400
+
+    if not hmac.compare_digest(
+        returned_state, expected_state
+    ):
+        return "OAuth state mismatch", 400
+
+    if request.args.get("error"):
+        return "Spotify authorization denied", 400
+
     code = request.args.get("code")
 
     if not code:
-        return "Spotify authorization failed", 400
+        return "Authorization code missing", 400
 
-    token_info = sp_oauth.get_access_token(
+    user_id = session.get("user_id")
+
+    oauth = create_spotify_oauth(user_id)
+
+    oauth.get_access_token(
         code,
         check_cache=False
     )
 
-    # Store token_info in secure, server-side,
-    # per-user persistent storage.
+    session.pop("oauth_state", None)
 
-    return "Spotify authorization successful!"
+    return redirect("/")
 
+def get_spotify_client():
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return None
+
+    oauth = create_spotify_oauth(user_id)
+
+    token_info = oauth.get_access_token(
+        check_cache=True
+    )
+
+    if not token_info:
+        return None
+
+    return spotipy.Spotify(
+        auth=token_info["access_token"]
+    )
 
 def __init__():
     app.static_folder = 'static'
@@ -51,27 +119,30 @@ def __init__():
 
 # returns top items json object : top_items_sorted,
 # sorted list of top items : top_items
-def scrape_data(type_of_req, term):
+def scrape_data(sp, type_of_req, term):
     return spotipy_requests.getCurrentUserTopItems(sp, type_of_req, term)
 
 
-def getTopGenres(term):
+def getTopGenres(sp, term):
     return spotipy_requests.getTopGenres(sp, term)
 
 
-@app.route('/')
+@app.route('/wrapped')
 def home():
-    list1 = scrape_data('artists', 'short')
-    list2 = scrape_data('artists', 'medium')
-    list3 = scrape_data('artists', 'long')
+    sp = get_spotify_client()
+    if sp is None:
+        return redirect("/login")
+    list1 = scrape_data(sp, 'artists', 'short')
+    list2 = scrape_data(sp, 'artists', 'medium')
+    list3 = scrape_data(sp, 'artists', 'long')
 
-    list4 = scrape_data('tracks', 'short')
-    list5 = scrape_data('tracks', 'medium')
-    list6 = scrape_data('tracks', 'long')
+    list4 = scrape_data(sp, 'tracks', 'short')
+    list5 = scrape_data(sp, 'tracks', 'medium')
+    list6 = scrape_data(sp, 'tracks', 'long')
 
-    list7 = getTopGenres('short')
-    list8 = getTopGenres('medium')
-    list9 = getTopGenres('long')
+    list7 = getTopGenres(sp, 'short')
+    list8 = getTopGenres(sp, 'medium')
+    list9 = getTopGenres(sp, 'long')
 
     return render_template('index.html', list1=list1[0],
                            list2=list2[0],
@@ -86,12 +157,15 @@ def home():
 
 @app.route('/persist')
 def persistJson():
-    list1 = scrape_data('artists', 'short')
-    list2 = scrape_data('artists', 'medium')
-    list3 = scrape_data('artists', 'long')
-    list4 = scrape_data('tracks', 'short')
-    list5 = scrape_data('tracks', 'medium')
-    list6 = scrape_data('tracks', 'long')
+    sp = get_spotify_client()
+    if sp is None:
+        return redirect("/login")
+    list1 = scrape_data(sp,'artists', 'short')
+    list2 = scrape_data(sp,'artists', 'medium')
+    list3 = scrape_data(sp,'artists', 'long')
+    list4 = scrape_data(sp,'tracks', 'short')
+    list5 = scrape_data(sp,'tracks', 'medium')
+    list6 = scrape_data(sp,'tracks', 'long')
 
     # spotipy_requests.writeResultsToJson(list1[1], 'artists', 'short')
     # spotipy_requests.writeResultsToJson(list2[1], 'artists', 'medium')
