@@ -127,7 +127,7 @@ def getTopGenres(sp, term):
     return spotipy_requests.getTopGenres(sp, term)
 
 
-@app.route('/wrapped')
+@app.route('/')
 def home():
     sp = get_spotify_client()
     if sp is None:
